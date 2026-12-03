@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'shiyansab40@gmail.com' ||
+        request.auth.token.email == 'shiyansab486@gmail.com'
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPortfolioVideo(data) {
+      return data.keys().hasAll([
+          'slotNumber', 'title', 'category', 'caption', 'videoUrl',
+          'fileName', 'mimeType', 'fileSize', 'durationSec',
+          'isPublished', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slotNumber', 'title', 'category', 'caption', 'videoUrl',
+          'fileName', 'mimeType', 'fileSize', 'durationSec',
+          'isPublished', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.slotNumber is int && data.slotNumber >= 1 && data.slotNumber <= 999
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.caption is string && data.caption.size() <= 500
+        && data.videoUrl is string && data.videoUrl.size() >= 1 && data.videoUrl.size() <= 1000
+        && data.fileName is string && data.fileName.size() >= 5 && data.fileName.size() <= 160
+        && data.fileName.matches('^[a-zA-Z0-9._-]+\\.mp4$')
+        && data.mimeType is string && data.mimeType == 'video/mp4'
+        && data.fileSize is int && data.fileSize >= 0
+        && data.durationSec is number && data.durationSec >= 0
+        && data.isPublished is bool
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'clientName', 'clientEmail', 'subject', 'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'clientEmail', 'subject', 'message', 'status', 'createdAt'
+        ])
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+        && data.clientEmail is string && data.clientEmail.size() >= 4 && data.clientEmail.size() <= 160
+        && data.clientEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 4000
+        && data.status is string && data.status in ['new', 'read', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    // 37-Slot MP4 Video Showcase
+    match /portfolio_videos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isValidId(videoId)
+        && isAdmin()
+        && isValidPortfolioVideo(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(videoId)
+        && isAdmin()
+        && isValidPortfolioVideo(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['isPublished', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'slotNumber', 'title', 'category', 'caption', 'videoUrl',
+            'fileName', 'mimeType', 'fileSize', 'durationSec',
+            'isPublished', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    // Contact Inquiries (Public Write-Only, Admin Triage)
+    match /portfolio_inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidInquiry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Admin Directory (Strict Read-Only to Admins)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

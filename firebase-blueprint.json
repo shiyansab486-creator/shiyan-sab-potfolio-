@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "PortfolioVideo": {
+      "title": "PortfolioVideo",
+      "description": "An MP4-only video entry for Shiyan Sab's 31-video portfolio showcase.",
+      "type": "object",
+      "properties": {
+        "slotNumber": {
+          "type": "integer",
+          "description": "Showcase slot number (1 to 31+)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display title of the video."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Video category label."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional short caption for the video."
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Publicly streamable MP4 path or HTTPS URL."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._-]+\\.mp4$",
+          "description": "MP4 file name (e.g. video-01.mp4)."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["video/mp4"],
+          "description": "Strict MP4 MIME type."
+        },
+        "fileSize": {
+          "type": "integer",
+          "description": "File size in bytes."
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Video duration in seconds."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the video is visible to all portfolio visitors."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the admin who created the entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "slotNumber",
+        "title",
+        "category",
+        "caption",
+        "videoUrl",
+        "fileName",
+        "mimeType",
+        "fileSize",
+        "durationSec",
+        "isPublished",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioInquiry": {
+      "title": "PortfolioInquiry",
+      "description": "Contact inquiry submitted by a portfolio visitor.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Sender full name."
+        },
+        "clientEmail": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160,
+          "description": "Sender email address."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Project category or subject."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000,
+          "description": "Inquiry message body."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "archived"],
+          "description": "Triage status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": [
+        "clientName",
+        "clientEmail",
+        "subject",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Admin directory entry for MP4 vault management.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio_videos/{videoId}": {
+      "schema": { "$ref": "#/entities/PortfolioVideo" },
+      "description": "Stores MP4 video slot metadata for the 31-video portfolio showcase."
+    },
+    "/portfolio_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/PortfolioInquiry" },
+      "description": "Stores visitor contact inquiries submitted from the portfolio."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Stores authorized admin UIDs."
+    }
+  }
+}
