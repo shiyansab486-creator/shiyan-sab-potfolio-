@@ -6,11 +6,11 @@ function cn(...classes: Array<string | false | null | undefined>): string {
 }
 
 const CentralPortrait = ({ src, alt }: { src: string; alt: string }) => (
-  <div className="portrait-disc relative h-32 w-32 overflow-hidden rounded-full md:h-36 md:w-36">
+  <div className="portrait-disc relative h-40 w-40 overflow-hidden rounded-full md:h-48 md:w-48">
     <img
       src={src}
       alt={alt}
-      className="h-full w-full object-cover object-[50%_18%] scale-[1.12]"
+      className="h-full w-full object-cover object-[50%_32%]"
     />
     <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.14),transparent_60%)]" />
   </div>

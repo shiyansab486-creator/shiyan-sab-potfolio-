@@ -189,7 +189,7 @@ export default function SwarmGate({ onEnter }: { onEnter: () => void }) {
     >
       <div ref={layerRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" />
 
-      <p className="mono-font absolute top-8 left-1/2 -translate-x-1/2 z-10 text-[11px] font-semibold uppercase tracking-[0.4em] text-white/60">
+      <p className="mono-font absolute top-8 left-1/2 -translate-x-1/2 z-10 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60 sm:text-[11px] sm:tracking-[0.4em]">
         SHIYAN SAB
       </p>
 
@@ -211,7 +211,7 @@ export default function SwarmGate({ onEnter }: { onEnter: () => void }) {
       </button>
 
       <p
-        className={`mono-font absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] z-10 text-center text-[10px] font-semibold uppercase tracking-[0.42em] text-white/80 transition-opacity duration-500 ${
+        className={`mono-font absolute inset-x-0 bottom-[max(2.5rem,env(safe-area-inset-bottom))] z-10 text-center text-[9px] font-semibold uppercase tracking-[0.18em] text-white/80 transition-opacity duration-500 sm:text-[10px] sm:tracking-[0.42em] ${
           leaving ? "opacity-0" : "opacity-90"
         }`}
       >

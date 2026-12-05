@@ -184,12 +184,14 @@ export default function SwarmEngine({
       proxy.style.left = `${r.left}px`;
       proxy.style.top = `${r.top}px`;
       proxy.style.width = `${r.width}px`;
+      proxy.style.height = `${r.height}px`;
       const follow: Follower = {
         el,
         apply: (live) => {
           proxy.style.left = `${live.left}px`;
           proxy.style.top = `${live.top}px`;
           proxy.style.width = `${live.width}px`;
+          proxy.style.height = `${live.height}px`;
         },
       };
       followers.add(follow);

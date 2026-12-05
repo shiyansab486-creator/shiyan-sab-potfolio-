@@ -142,23 +142,22 @@ export const PrismaBackground = () => {
 /* ---------------- Hero ---------------- */
 const PrismaHero = () => {
   return (
-    <section id="home" className="h-screen w-full">
-      <div className="relative h-full w-full overflow-hidden rounded-none md:rounded-[2rem]">
+    <section id="home" className="min-h-[100svh] w-full">
+      <div className="relative min-h-[100svh] w-full overflow-hidden rounded-none md:rounded-[2rem]">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(11,18,41,0.06)_55%,rgba(11,18,41,0.24)_100%)]" />
-
         {/* Hero content */}
         <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 sm:px-6 md:px-10">
           <div className="grid grid-cols-12 items-end gap-4">
             <div className="col-span-12 lg:col-span-8">
-              <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 backdrop-blur-md">
+              <div className="mb-5 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-2 backdrop-blur-md sm:gap-3 sm:px-4">
                 <span className="h-2 w-2 rounded-full bg-[var(--accent-blue)] shadow-[0_0_16px_var(--accent-blue)]" />
-                <span className="mono-font text-[11px] uppercase tracking-[0.32em] text-[var(--text-muted)]">
+                <span className="mono-font text-[9px] leading-tight uppercase tracking-[0.12em] text-[var(--text-muted)] sm:text-[11px] sm:tracking-[0.32em]">
                   Based in Honnavar · Available for Work
                 </span>
               </div>
 
               <h1
-                className="font-black leading-[0.85] tracking-[-0.07em] text-[24vw] sm:text-[22vw] md:text-[19vw] lg:text-[17vw] xl:text-[16vw] uppercase"
+                className="font-black leading-[0.88] tracking-[-0.07em] text-[20vw] sm:text-[22vw] md:text-[19vw] lg:text-[17vw] xl:text-[16vw] uppercase"
                 style={{ color: "var(--text-primary)", fontFamily: "Inter, system-ui, sans-serif" }}
               >
                 <WordsPullUp text="SHIYAN" showAsterisk />

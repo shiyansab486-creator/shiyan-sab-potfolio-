@@ -573,16 +573,22 @@ function Navbar({ onOpenStudio }: { onOpenStudio: () => void }) {
         </GlassEffect>
         <button
           type="button"
+          aria-label="Go to Shiyan Sab home page"
           className="relative z-10 display-font flex items-center gap-3 text-left text-sm font-semibold uppercase tracking-[0.28em] text-[var(--text-primary)]"
           onClick={() => scrollToId("home")}
           data-cursor="link"
           data-cursor-fill="true"
         >
-          <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-transparent text-base text-[var(--text-primary)]">
+          <span className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/60 bg-white">
             <GlassEffect as="div" className="absolute inset-0 z-[-1] rounded-full">
               {null}
             </GlassEffect>
-            <span className="relative z-10">S</span>
+            <img
+              src={profile.photo}
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-[50%_32%]"
+            />
           </span>
           <span className="hidden md:block">Shiyan Sab</span>
         </button>
@@ -650,8 +656,13 @@ function ResumeSection() {
           <div>
             <SectionLabel label="Resume / Highlight" />
             <div className="mt-6 flex items-start gap-4">
-              <div className="display-font flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--background)] text-2xl text-[var(--text-primary)]">
-                S
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/60 bg-white">
+                <img
+                  src={profile.photo}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover object-[50%_32%]"
+                />
               </div>
               <div>
                 <h2 className="display-font text-3xl text-[var(--text-primary)] md:text-4xl uppercase">
@@ -662,7 +673,7 @@ function ResumeSection() {
                 </p>
               </div>
             </div>
-            <p className="mt-6 max-w-xl text-base leading-8 text-[var(--text-muted)] uppercase">
+            <p className="mt-6 max-w-xl break-words text-base leading-8 text-[var(--text-muted)] uppercase">
               Digital Marketing &amp; Content Creation Professional with 11 Months of Combined Experience across Zephyr Technologies, Clipzo, and freelance visual production.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -704,7 +715,7 @@ function ResumeSection() {
               <div className="relative z-10 space-y-4 blur-[1.4px] saturate-75">
                 <div>
                   <h3 className="text-xl font-medium text-[var(--text-primary)]">Professional Summary</h3>
-                  <p className="mt-2 line-clamp-3 text-sm leading-7 text-[var(--text-muted)]">
+                  <p className="mt-2 max-w-full break-words line-clamp-3 text-sm leading-7 text-[var(--text-muted)]">
                     {resumeData.summary}
                   </p>
                 </div>
@@ -782,7 +793,7 @@ function ResumeSection() {
               <div
                 data-preserve-case
                 style={{ textTransform: "none" }}
-                className="mx-auto rounded-2xl bg-white px-6 py-8 text-[#111827] shadow-xl [&_*]:normal-case [&_*]:tracking-normal md:px-12 md:py-10"
+                className="mx-auto min-w-0 max-w-full overflow-x-hidden rounded-2xl bg-white px-4 py-8 text-[#111827] shadow-xl [&_*]:normal-case [&_*]:tracking-normal sm:px-6 md:px-12 md:py-10"
               >
                 {/* Exact Resume Sheet Header */}
                 <div className="text-center">
@@ -802,7 +813,7 @@ function ResumeSection() {
                   <h5 className="border-b border-black pb-0.5 text-xs font-bold uppercase tracking-wide text-black sm:text-[13px]">
                     PROFESSIONAL SUMMARY
                   </h5>
-                  <p className="mt-2 text-xs leading-5 text-[#111827] sm:text-[13px]">
+                  <p className="mt-2 max-w-full break-words text-xs leading-5 text-[#111827] sm:text-[13px]">
                     {resumeData.summary}
                   </p>
                 </div>
@@ -1863,8 +1874,13 @@ function Footer({ onOpenStudio }: { onOpenStudio: () => void }) {
       <div className="rounded-[32px] border border-white/8 bg-[var(--surface)] p-6 backdrop-blur-md md:p-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">
-            <div className="display-font flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-2xl text-white">
-              S
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/60 bg-white">
+              <img
+                src={profile.photo}
+                alt=""
+                aria-hidden="true"
+                className="h-full w-full object-cover object-[50%_32%]"
+              />
             </div>
             <div>
               <div className="display-font text-xl text-white">SHIYAN SAB</div>

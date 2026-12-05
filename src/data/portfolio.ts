@@ -74,7 +74,7 @@ export const VIDEO_CATEGORIES = [
 export const profile = {
   name: "Ahammad Shiyan Sab",
   shortName: "Shiyan Sab",
-  photo: "/assets/aistudio/image_74b85d29.png",
+  photo: "/assets/shiyan-portrait.jpg",
   editorialPhoto: "/assets/shiyan-cutout.png",
   title: "Digital Marketer, Web Developer, Videographer & Content Creator",
   tagline: "I Build Brands, Create Stories & Develop Digital Experiences.",
