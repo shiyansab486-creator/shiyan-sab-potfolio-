@@ -695,7 +695,7 @@ function ResumeSection() {
             </div>
           </div>
 
-          <div data-no-swarm className="resume-preview relative rounded-[28px] border border-[var(--border)] bg-transparent p-5 md:p-6">
+          <div className="resume-preview relative rounded-[28px] border border-[var(--border)] bg-transparent p-5 md:p-6">
             <GlassEffect as="div" className="absolute inset-0 z-[-1] rounded-[28px]">
               {null}
             </GlassEffect>
@@ -1293,7 +1293,6 @@ function ExperienceSection({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <section
       id="experience"
-      data-no-swarm
       className="section-shell experience-section relative py-20 md:py-28"
     >
       <div ref={stageRef} className="experience-stage">
@@ -1370,7 +1369,6 @@ function VideoExperienceSection({
   return (
     <section
       id="videos"
-      data-no-swarm
       className="video-experience-section relative z-20 overflow-hidden bg-[rgba(12,19,44,0.16)] py-20 backdrop-blur-[2px] md:py-24"
     >
       <div className="section-shell">
@@ -1412,7 +1410,7 @@ function VideoExperienceSection({
         </div>
       </div>
 
-      <div data-no-swarm className="relative mt-4 w-full">
+      <div className="relative mt-4 w-full">
         <PerspectiveGallery
           title="Visual Stories in Motion"
           reels={videos}
@@ -1588,6 +1586,8 @@ function MarqueeRow({ items, reverse = false }: { items: string[]; reverse?: boo
         {trackItems.map((item, index) => (
           <span
             key={`${item}-${index}`}
+            data-build="text"
+            data-build-text={item}
             className={cn(
               "display-font text-[32px] font-medium md:text-[40px]",
               index % 2 === 0 ? "text-white" : "text-[var(--accent-orange)]",
@@ -1603,7 +1603,7 @@ function MarqueeRow({ items, reverse = false }: { items: string[]; reverse?: boo
 
 function MarqueeSection() {
   return (
-    <section data-no-swarm className="overflow-hidden border-y border-white/8 py-10 md:py-14">
+    <section className="overflow-hidden border-y border-white/8 py-10 md:py-14">
       <MarqueeRow items={marqueePrimary} />
       <div className="my-6" />
       <MarqueeRow items={marqueeSecondary} reverse />
@@ -1695,7 +1695,7 @@ function ContactSection() {
   ];
 
   return (
-    <section id="contact" data-no-swarm className="section-shell section-transition-veil py-20 md:py-28">
+    <section id="contact" className="section-shell section-transition-veil py-20 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
         <div>
           <SectionLabel label="05 / Contact" />
@@ -1870,7 +1870,7 @@ function Footer({ onOpenStudio }: { onOpenStudio: () => void }) {
   };
 
   return (
-    <footer data-no-swarm className="section-shell pb-12 pt-8">
+    <footer className="section-shell pb-12 pt-8">
       <div className="rounded-[32px] border border-white/8 bg-[var(--surface)] p-6 backdrop-blur-md md:p-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">

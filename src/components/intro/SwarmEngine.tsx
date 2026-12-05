@@ -424,7 +424,7 @@ export default function SwarmEngine({
         if (el.parentElement?.hasAttribute("data-build-group")) return;
         if (
           el.closest(
-            "[role='dialog'], .swarm-cursor, .swarm-type, [data-no-swarm], .video-exp-card, .marquee-row, .experience-track",
+            "[role='dialog'], .swarm-cursor, .swarm-type, [data-no-swarm]",
           )
         ) {
           return;
