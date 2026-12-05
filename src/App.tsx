@@ -695,7 +695,7 @@ function ResumeSection() {
             </div>
           </div>
 
-          <div className="resume-preview relative rounded-[28px] border border-[var(--border)] bg-transparent p-5 md:p-6">
+          <div data-no-swarm className="resume-preview relative rounded-[28px] border border-[var(--border)] bg-transparent p-5 md:p-6">
             <GlassEffect as="div" className="absolute inset-0 z-[-1] rounded-[28px]">
               {null}
             </GlassEffect>
