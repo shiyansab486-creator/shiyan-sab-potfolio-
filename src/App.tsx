@@ -51,6 +51,7 @@ import {
   marqueeSecondary,
   profile,
   resumeData,
+  serviceCatalog,
   skills,
   TOTAL_VIDEO_SLOTS,
   type VideoExperienceItem,
@@ -551,6 +552,7 @@ function Navbar({ onOpenStudio }: { onOpenStudio: () => void }) {
     () => [
       { label: "About", id: "about" },
       { label: "Skills", id: "skills" },
+      { label: "Services", id: "services" },
       { label: "Videos", id: "videos" },
       { label: "Contact", id: "contact" },
     ],
@@ -1225,6 +1227,82 @@ function SkillsSection({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
+function ServicesSection() {
+  return (
+    <section id="services" className="section-shell section-transition-veil py-20 md:py-28">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <SectionLabel label="03 / Services" />
+          <h2 className="display-font gradient-heading mt-6 text-[length:var(--text-xl)] leading-[0.96] tracking-[-0.03em] uppercase">
+            Clear Services. Creative Execution.
+          </h2>
+        </div>
+        <MagneticButton
+          href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
+          download="Shiyan_Sab_Service_Catalog_Revised.pdf"
+          className="btn-ghost shrink-0 rounded-full px-5 py-3 text-sm font-medium text-[var(--text-primary)]"
+          target="_blank"
+        >
+          <Download className="h-4 w-4" />
+          <TextReveal text="View Catalog" as="span" hoverColor="white" />
+        </MagneticButton>
+      </div>
+
+      <div className="mt-12 grid gap-5 md:grid-cols-2">
+        {serviceCatalog.map((service) => (
+          <article
+            key={service.number}
+            className="relative overflow-hidden rounded-[28px] border border-[var(--border)] bg-transparent p-6 md:p-8"
+          >
+            <GlassEffect as="div" className="absolute inset-0 z-[-1] rounded-[28px]">
+              {null}
+            </GlassEffect>
+            <div className="relative z-10 flex h-full flex-col">
+              <div className="flex items-center justify-between gap-4">
+                <p className="mono-font text-[11px] uppercase tracking-[0.24em] text-[var(--accent-blue)]">
+                  {service.number} / {service.category}
+                </p>
+                <span className="rounded-full border border-[var(--accent-orange)]/45 bg-[var(--accent-orange)]/15 px-3 py-1.5 text-sm font-black text-white">
+                  {service.price}
+                </span>
+              </div>
+              <h3 className="display-font mt-5 text-2xl text-[var(--text-primary)] md:text-3xl">
+                {service.title}
+              </h3>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--text-muted)]">
+                {service.description}
+              </p>
+              <ul className="mt-5 space-y-2.5 text-sm text-[var(--text-secondary)]">
+                {service.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-orange)]" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h3 className="display-font text-xl text-[var(--text-primary)]">Customization & Additional Charges</h3>
+          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
+            Any customization, special request, additional feature, design change or modification is charged additionally. Extra requirements are quoted separately based on project complexity.
+          </p>
+        </div>
+        <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h3 className="display-font text-xl text-[var(--text-primary)]">Revisions</h3>
+          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
+            Changes beyond the originally agreed requirements are treated as additional work and charged separately. All prices are listed in INR.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ExperienceSection({ reducedMotion }: { reducedMotion: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -1297,7 +1375,7 @@ function ExperienceSection({ reducedMotion }: { reducedMotion: boolean }) {
     >
       <div ref={stageRef} className="experience-stage">
         <div ref={headingRef} className="experience-heading mb-10">
-          <SectionLabel label="03 / Experience" />
+          <SectionLabel label="04 / Experience" />
           <h2 className="display-font gradient-heading mt-5 text-[length:var(--text-xl)] leading-[0.96] tracking-[-0.03em] uppercase">
             Journey So Far
           </h2>
@@ -1372,7 +1450,7 @@ function VideoExperienceSection({
       className="video-experience-section relative z-20 overflow-hidden bg-[rgba(12,19,44,0.16)] py-20 backdrop-blur-[2px] md:py-24"
     >
       <div className="section-shell">
-        <SectionLabel label="04 / Video Experience" />
+        <SectionLabel label="05 / Video Experience" />
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="display-font gradient-heading text-[length:var(--text-xl)] leading-[0.96] tracking-[-0.03em] uppercase">
@@ -1698,7 +1776,7 @@ function ContactSection() {
     <section id="contact" className="section-shell section-transition-veil py-20 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
         <div>
-          <SectionLabel label="05 / Contact" />
+          <SectionLabel label="06 / Contact" />
           <h2 className="display-font gradient-heading mt-6 text-[length:var(--text-xl)] leading-[0.96] tracking-[-0.03em] uppercase">
             Let&apos;s Build Something
           </h2>
@@ -2027,6 +2105,7 @@ export default function App() {
           <ResumeSection />
           <AboutSection reducedMotion={reducedMotion} />
           <SkillsSection reducedMotion={reducedMotion} />
+          <ServicesSection />
           <ExperienceSection reducedMotion={reducedMotion} />
           <VideoExperienceSection
             reducedMotion={reducedMotion}
