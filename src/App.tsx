@@ -1,5 +1,7 @@
 import {
   Component,
+  lazy,
+  Suspense,
   type ErrorInfo,
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
@@ -12,6 +14,7 @@ import {
   useState,
 } from "react";
 import Lenis from "lenis";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -51,7 +54,6 @@ import {
   marqueeSecondary,
   profile,
   resumeData,
-  serviceCatalog,
   skills,
   TOTAL_VIDEO_SLOTS,
   type VideoExperienceItem,
@@ -62,14 +64,10 @@ import { PerspectiveGallery } from "./components/ui/perspective-gallery";
 import { TextReveal } from "./components/ui/cascade-text";
 import SwarmGate from "./components/intro/SwarmGate";
 import SwarmEngine from "./components/intro/SwarmEngine";
-import VideoStudioModal from "./components/video/VideoStudioModal";
-import {
-  mergeWithDefaultSlots,
-  submitPortfolioInquiry,
-  subscribePublishedVideos,
-} from "./lib/video-store";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+const VideoStudioModal = lazy(() => import("./components/video/VideoStudioModal"));
 
 const iconMap: Record<string, LucideIcon> = {
   megaphone: Megaphone,
@@ -407,12 +405,41 @@ function ParticleField({ reducedMotion }: { reducedMotion: boolean }) {
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount || reducedMotion) return;
+    if (
+      !mount ||
+      reducedMotion ||
+      !window.matchMedia("(min-width: 768px) and (pointer: fine)").matches
+    ) {
+      return;
+    }
 
     let destroyed = false;
     let frame = 0;
+    let inView = !("IntersectionObserver" in window);
+    let resumeAnimation: (() => void) | null = null;
     let resizeHandler: (() => void) | null = null;
     let moveHandler: ((event: MouseEvent) => void) | null = null;
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView) {
+            resumeAnimation?.();
+          } else {
+            window.cancelAnimationFrame(frame);
+            frame = 0;
+          }
+        })
+      : null;
+    observer?.observe(mount);
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      } else {
+        resumeAnimation?.();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     void (async () => {
       const THREE = await import("three");
@@ -496,6 +523,9 @@ function ParticleField({ reducedMotion }: { reducedMotion: boolean }) {
       window.addEventListener("mousemove", moveHandler);
 
       const animate = (time: number) => {
+        frame = 0;
+        if (!inView || document.hidden) return;
+
         const attribute = geometry.getAttribute("position");
         const array = attribute.array as Float32Array;
 
@@ -530,11 +560,18 @@ function ParticleField({ reducedMotion }: { reducedMotion: boolean }) {
         frame = window.requestAnimationFrame(animate);
       };
 
-      animate(0);
+      resumeAnimation = () => {
+        if (inView && !document.hidden && frame === 0) {
+          frame = window.requestAnimationFrame(animate);
+        }
+      };
+      resumeAnimation();
     })();
 
     return () => {
       destroyed = true;
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (resizeHandler) window.removeEventListener("resize", resizeHandler);
       if (moveHandler) window.removeEventListener("mousemove", moveHandler);
       window.cancelAnimationFrame(frame);
@@ -1234,115 +1271,79 @@ function ServicesSection() {
         <div>
           <SectionLabel label="03 / Services" />
           <h2 className="display-font gradient-heading mt-6 text-[length:var(--text-xl)] leading-[0.96] tracking-[-0.03em] uppercase">
-            Clear Services. Creative Execution.
+            Explore All Six Pages
           </h2>
         </div>
-        <MagneticButton
-          href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
-          download="Shiyan_Sab_Service_Catalog_Revised.pdf"
-          className="btn-ghost shrink-0 rounded-full px-5 py-3 text-sm font-medium text-[var(--text-primary)]"
-          target="_blank"
-        >
-          <Download className="h-4 w-4" />
-          <TextReveal text="View Catalog" as="span" hoverColor="white" />
-        </MagneticButton>
       </div>
 
-      <div className="mt-12 grid gap-5 md:grid-cols-2">
-        {serviceCatalog.map((service) => (
-          <article
-            key={service.number}
-            className="relative grid overflow-hidden rounded-[28px] border border-[var(--border)] bg-transparent lg:grid-cols-[1.05fr_0.95fr]"
-          >
-            <GlassEffect as="div" className="absolute inset-0 z-[-1] rounded-[28px]">
-              {null}
-            </GlassEffect>
-            <div className="relative z-10 flex h-full flex-col p-6 md:p-8">
-              <div className="flex items-center justify-between gap-4">
-                <p className="mono-font text-[11px] uppercase tracking-[0.24em] text-[var(--accent-blue)]">
-                  {service.number} / {service.category}
-                </p>
-                <span className="rounded-full border border-[var(--accent-orange)]/45 bg-[var(--accent-orange)]/15 px-3 py-1.5 text-sm font-black text-white">
-                  {service.price}
-                </span>
-              </div>
-              <h3 className="display-font mt-5 text-2xl text-[var(--text-primary)] md:text-3xl">
-                {service.title}
-              </h3>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--text-muted)]">
-                {service.description}
-              </p>
-              <ul className="mt-5 space-y-2.5 text-sm text-[var(--text-secondary)]">
-                {service.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-orange)]" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <a
-              href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
-              target="_blank"
-              rel="noreferrer"
-              className="relative block min-h-[280px] overflow-hidden border-t border-[var(--border)] lg:min-h-[360px] lg:border-l lg:border-t-0"
-              aria-label={`Open ${service.title} catalog page`}
+      <div id="catalog-pages" className="mt-12 scroll-mt-24">
+        <div className="mb-6">
+          <p className="mono-font text-[11px] uppercase tracking-[0.24em] text-[var(--accent-blue)]">Catalog Preview</p>
+          <p className="mt-2 text-sm leading-7 text-[var(--text-muted)]">
+            Each page is shown in full so you can read the service details and pricing.
+          </p>
+        </div>
+        <div className="space-y-6">
+          {[1, 2, 3, 4, 5, 6].map((page) => (
+            <article
+              key={page}
+              className="overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-3 md:p-5"
             >
-              <img
-                src={service.image}
-                alt={`${service.title} catalog preview`}
-                className="absolute inset-0 h-full w-full object-cover object-top transition duration-500 hover:scale-[1.02]"
-                loading="lazy"
-              />
-            </a>
-          </article>
-        ))}
-      </div>
+              <div className="mb-3 flex items-center justify-between px-1">
+                <p className="mono-font text-[11px] uppercase tracking-[0.2em] text-[var(--accent-blue)]">
+                  Catalog Page {page}
+                </p>
+                <span className="text-xs text-[var(--text-muted)]">{page} / 6</span>
+              </div>
+              <a
+                href={`/catalog/page-${page}.jpg`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open full-size catalog page ${page}`}
+                className="block overflow-hidden rounded-[20px] bg-white"
+              >
+                <img
+                  src={`/catalog/page-${page}.jpg`}
+                  alt={`Page ${page} of 6 in the Shiyan Sab service and pricing catalog`}
+                  className="h-auto w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            </article>
+          ))}
+        </div>
 
-      <div className="mt-10 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-4 md:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="rounded-[24px] border border-[var(--border)] bg-[#050816]/95 p-6 backdrop-blur-md">
+            <h3 className="display-font text-xl text-[var(--text-primary)]">Customization & Additional Charges</h3>
+            <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
+              Any customization, special request, additional feature, design change or modification is charged additionally. Extra requirements are quoted separately based on project complexity.
+            </p>
+          </div>
+          <div className="rounded-[24px] border border-[var(--border)] bg-[#050816]/95 p-6 backdrop-blur-md">
+            <h3 className="display-font text-xl text-[var(--text-primary)]">Revisions</h3>
+            <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
+              Changes beyond the originally agreed requirements are treated as additional work and charged separately. All prices are listed in INR.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-5 rounded-[28px] border border-[var(--border)] bg-[#050816]/95 p-6 backdrop-blur-md md:flex-row md:items-center md:justify-between md:p-8">
           <div>
-            <p className="mono-font text-[11px] uppercase tracking-[0.24em] text-[var(--accent-blue)]">Catalog Preview</p>
-            <h3 className="display-font mt-2 text-xl text-[var(--text-primary)] md:text-2xl">View The Complete Catalog</h3>
+            <h3 className="display-font text-xl text-[var(--text-primary)] md:text-2xl">Take the catalog with you</h3>
+            <p className="mt-2 text-sm leading-7 text-[var(--text-muted)]">
+              Download the complete six-page catalog to save or share.
+            </p>
           </div>
           <MagneticButton
             href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
             download="Shiyan_Sab_Service_Catalog_Revised.pdf"
-            className="btn-primary rounded-full px-5 py-3 text-sm font-medium text-white"
-            target="_blank"
+            className="btn-primary shrink-0 rounded-full px-5 py-3 text-sm font-medium text-white"
           >
             <Download className="h-4 w-4" />
-            <TextReveal text="Download PDF" as="span" hoverColor="white" />
+            <TextReveal text="Download Full Catalog" as="span" hoverColor="white" />
           </MagneticButton>
-        </div>
-        <a
-          href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
-          target="_blank"
-          rel="noreferrer"
-          className="block overflow-hidden rounded-[20px] border border-white/10 bg-white"
-          aria-label="Open complete service catalog PDF"
-        >
-          <img
-            src="/catalog/page-1.jpg"
-            alt="Shiyan Sab Service Catalog cover"
-            className="mx-auto max-h-[620px] w-full object-contain"
-            loading="lazy"
-          />
-        </a>
-      </div>
-
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h3 className="display-font text-xl text-[var(--text-primary)]">Customization & Additional Charges</h3>
-          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
-            Any customization, special request, additional feature, design change or modification is charged additionally. Extra requirements are quoted separately based on project complexity.
-          </p>
-        </div>
-        <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h3 className="display-font text-xl text-[var(--text-primary)]">Revisions</h3>
-          <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
-            Changes beyond the originally agreed requirements are treated as additional work and charged separately. All prices are listed in INR.
-          </p>
         </div>
       </div>
     </section>
@@ -1459,6 +1460,49 @@ function ExperienceSection({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
+function LazyReelPreview({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!("IntersectionObserver" in window)) {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting && entry.intersectionRatio >= 0.5),
+      { threshold: 0.5 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (isVisible) {
+      video.play().catch(() => undefined);
+    } else {
+      video.pause();
+    }
+  }, [isVisible]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={isVisible ? src : undefined}
+      muted
+      loop
+      playsInline
+      preload="none"
+      className="h-full w-full object-contain"
+    />
+  );
+}
+
 function VideoExperienceSection({
   videos,
   onOpenStudio,
@@ -1509,7 +1553,7 @@ function VideoExperienceSection({
           <div className="flex flex-wrap items-center gap-2">
             <div className="rounded-full border border-white/12 bg-white/[0.04] px-4 py-2 backdrop-blur-md">
               <p className="mono-font text-[10px] uppercase tracking-[0.22em] text-[var(--text-muted)] md:text-[11px]">
-                {videos.length} MP4 videos · always playing
+                {videos.length} MP4 videos · load as needed
               </p>
             </div>
             <button
@@ -1544,18 +1588,19 @@ function VideoExperienceSection({
       </div>
 
       {/* All 31 MP4 Grid Lightbox */}
-      <AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
         {gridOpen ? (
           <motion.div
             data-no-swarm
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-[97] flex flex-col bg-[#040713]/95 p-4 backdrop-blur-xl md:p-8"
+            className="fixed inset-0 z-[97] flex h-dvh flex-col overflow-hidden bg-[#040713]/95 p-4 backdrop-blur-xl md:p-8"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-white/10 pb-4">
+            <div className="mx-auto flex w-full max-w-7xl flex-col items-stretch justify-between gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
               <div>
                 <p className="mono-font text-xs uppercase tracking-[0.28em] text-[var(--accent-blue)]">
                   {TOTAL_VIDEO_SLOTS} MP4 Showcase Database
@@ -1564,7 +1609,7 @@ function VideoExperienceSection({
                   All {videos.length} Continuous MP4 Reels
                 </h3>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
                 <button
                   type="button"
                   onClick={() => {
@@ -1585,7 +1630,7 @@ function VideoExperienceSection({
                 </button>
               </div>
             </div>
-            <div className="mx-auto mt-6 grid w-full max-w-7xl flex-1 grid-cols-2 gap-4 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <div className="mx-auto mt-6 grid min-h-0 w-full max-w-7xl flex-1 grid-cols-2 auto-rows-max content-start gap-4 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {videos.map((v) => (
                 <button
                   key={v.id}
@@ -1596,17 +1641,7 @@ function VideoExperienceSection({
                   }}
                   className="group relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/12 bg-black text-left transition hover:border-[var(--accent-blue)]"
                 >
-                  <video
-                    src={v.src}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    className="h-full w-full object-contain"
-                  >
-                    <source src={v.src} type="video/mp4" />
-                  </video>
+                  <LazyReelPreview src={v.src} />
                   <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(5,8,22,0.88)_100%)]" />
                   <div className="absolute bottom-2.5 left-3 right-3">
                     <span className="mono-font text-[10px] uppercase tracking-[0.2em] text-[var(--accent-blue)]">
@@ -1619,10 +1654,13 @@ function VideoExperienceSection({
             </div>
           </motion.div>
         ) : null}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body,
+      )}
 
       {/* Single Fullscreen MP4 Player Modal */}
-      <AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
         {activeVideo ? (
           <motion.div
             data-no-swarm
@@ -1639,7 +1677,7 @@ function VideoExperienceSection({
                   <span className="mono-font text-xs uppercase tracking-[0.24em] text-[var(--accent-blue)]">
                     Slot {String(activeVideo.slotNumber).padStart(2, "0")} · {activeVideo.category}
                   </span>
-                  <h3 className="display-font text-2xl text-white">{activeVideo.title}</h3>
+                  <h3 className="display-font text-2xl text-white uppercase">{activeVideo.title}</h3>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -1696,7 +1734,9 @@ function VideoExperienceSection({
             </div>
           </motion.div>
         ) : null}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body,
+      )}
     </section>
   );
 }
@@ -1753,6 +1793,7 @@ function ContactSection() {
     setSubmitting(true);
 
     try {
+      const { submitPortfolioInquiry } = await import("./lib/video-store");
       await submitPortfolioInquiry({
         clientName: formData.name,
         clientEmail: formData.email,
@@ -2064,18 +2105,53 @@ export default function App() {
     }
   }, [reducedMotion]);
 
-  // Subscribe to published MP4 videos from Firestore for everyone visiting the portfolio
+  // Load published reels only when visitors get close to the video section.
   useEffect(() => {
-    const unsub = subscribePublishedVideos(
-      (dbList) => {
-        setVideos(mergeWithDefaultSlots(dbList));
-      },
-      () => {
-        // Fallback smoothly to default 31 MP4 slots if offline
-        setVideos(defaultVideoShowcase);
-      },
-    );
-    return () => unsub();
+    const section = document.getElementById("videos");
+    if (!section) return undefined;
+
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    const loadPublishedVideos = () => {
+      void import("./lib/video-store")
+        .then(({ mergeWithDefaultSlots, subscribePublishedVideos }) => {
+          if (cancelled) return;
+          unsubscribe = subscribePublishedVideos(
+            (dbList) => {
+              setVideos(mergeWithDefaultSlots(dbList));
+            },
+            () => {
+              setVideos(defaultVideoShowcase);
+            },
+          );
+        })
+        .catch((error: unknown) => {
+          if (!cancelled) {
+            console.error("Could not load published portfolio videos:", error);
+          }
+        });
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      loadPublishedVideos();
+    } else {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        loadPublishedVideos();
+      }, { rootMargin: "600px 0px" });
+      observer.observe(section);
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+        unsubscribe?.();
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, []);
 
   // Lock page scroll until SwarmGate finishes & SwarmEngine starts building
@@ -2095,7 +2171,9 @@ export default function App() {
 
   // Lenis smooth scroll synced cleanly with GSAP ScrollTrigger
   useEffect(() => {
-    if (reducedMotion) return undefined;
+    if (reducedMotion || window.matchMedia("(pointer: coarse)").matches) {
+      return undefined;
+    }
 
     const lenis = new Lenis({
       duration: 1.25,
@@ -2164,7 +2242,11 @@ export default function App() {
         </motion.main>
       </div>
 
-      <VideoStudioModal open={studioOpen} onClose={() => setStudioOpen(false)} />
+      {studioOpen ? (
+        <Suspense fallback={null}>
+          <VideoStudioModal open onClose={() => setStudioOpen(false)} />
+        </Suspense>
+      ) : null}
     </PortfolioErrorBoundary>
   );
 }

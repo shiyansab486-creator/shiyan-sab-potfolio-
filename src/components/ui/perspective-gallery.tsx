@@ -54,6 +54,7 @@ export function PerspectiveGallery<T extends PerspectiveReelItem = PerspectiveRe
 
   const [active, setActive] = useState(initialIndex);
   const [missingMap, setMissingMap] = useState<Record<string, boolean>>({});
+  const [isNearViewport, setIsNearViewport] = useState(false);
 
   const stage = useRef<HTMLDivElement>(null);
   const pos = useRef(initialIndex);
@@ -71,6 +72,22 @@ export function PerspectiveGallery<T extends PerspectiveReelItem = PerspectiveRe
   const hoverCurrent = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
+    const node = stage.current;
+    if (!node) return;
+    if (!("IntersectionObserver" in window)) {
+      setIsNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsNearViewport(entry.isIntersecting),
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     setActive((prev) => Math.max(0, Math.min(Math.max(0, count - 1), prev)));
   }, [count]);
 
@@ -79,15 +96,18 @@ export function PerspectiveGallery<T extends PerspectiveReelItem = PerspectiveRe
     if (isReelMode) {
       videoRefs.current.forEach((vid, idx) => {
         if (!vid) return;
-        const dist = Math.abs(idx - active);
-        if (dist <= 4 && vid.paused) {
+        if (idx === active && vid.paused) {
           vid.play().catch(() => undefined);
+        } else if (idx !== active && !vid.paused) {
+          vid.pause();
         }
       });
     }
   }, [active, isReelMode]);
 
   useEffect(() => {
+    if (!isNearViewport) return;
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
 
@@ -129,7 +149,7 @@ export function PerspectiveGallery<T extends PerspectiveReelItem = PerspectiveRe
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [count, isReelMode]);
+  }, [count, isNearViewport, isReelMode]);
 
   const clamp = (n: number) => Math.max(0, Math.min(Math.max(0, count - 1), n));
 
@@ -214,6 +234,7 @@ export function PerspectiveGallery<T extends PerspectiveReelItem = PerspectiveRe
           ? reels!.map((it, i) => {
               const isMissing = Boolean(missingMap[it.id]);
               const isActive = i === active;
+              const shouldLoadVideo = isNearViewport && Math.abs(i - active) <= 1;
               return (
                 <div
                   key={it.id}
@@ -241,38 +262,38 @@ export function PerspectiveGallery<T extends PerspectiveReelItem = PerspectiveRe
                         : "border-white/20 hover:border-white/40",
                     )}
                   >
-                    <video
-                      key={it.src}
-                      ref={(el) => {
-                        videoRefs.current[i] = el;
-                      }}
-                      className={cn(
-                        "h-full w-full object-contain transition-opacity duration-500",
-                        isMissing ? "opacity-0" : "opacity-100",
-                      )}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload={Math.abs(i - active) <= 5 ? "auto" : "metadata"}
-                      src={it.src}
-                      onLoadedData={(e) => {
-                        setMissingMap((prev) =>
-                          prev[it.id] ? { ...prev, [it.id]: false } : prev,
-                        );
-                        e.currentTarget.play().catch(() => undefined);
-                      }}
-                      onCanPlay={(e) => {
-                        e.currentTarget.play().catch(() => undefined);
-                      }}
-                      onError={() =>
-                        setMissingMap((prev) =>
-                          prev[it.id] ? prev : { ...prev, [it.id]: true },
-                        )
-                      }
-                    >
-                      <source src={it.src} type="video/mp4" />
-                    </video>
+                    {shouldLoadVideo ? (
+                      <video
+                        key={it.src}
+                        ref={(el) => {
+                          videoRefs.current[i] = el;
+                        }}
+                        className={cn(
+                          "h-full w-full object-contain transition-opacity duration-500",
+                          isMissing ? "opacity-0" : "opacity-100",
+                        )}
+                        autoPlay={isActive}
+                        muted
+                        loop
+                        playsInline
+                        preload={isActive ? "auto" : "none"}
+                        src={it.src}
+                        onLoadedData={(e) => {
+                          setMissingMap((prev) =>
+                            prev[it.id] ? { ...prev, [it.id]: false } : prev,
+                          );
+                          if (isActive) e.currentTarget.play().catch(() => undefined);
+                        }}
+                        onCanPlay={(e) => {
+                          if (isActive) e.currentTarget.play().catch(() => undefined);
+                        }}
+                        onError={() =>
+                          setMissingMap((prev) =>
+                            prev[it.id] ? prev : { ...prev, [it.id]: true },
+                          )
+                        }
+                      />
+                    ) : null}
 
                     <span
                       aria-hidden="true"
