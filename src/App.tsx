@@ -1252,12 +1252,12 @@ function ServicesSection() {
         {serviceCatalog.map((service) => (
           <article
             key={service.number}
-            className="relative overflow-hidden rounded-[28px] border border-[var(--border)] bg-transparent p-6 md:p-8"
+            className="relative grid overflow-hidden rounded-[28px] border border-[var(--border)] bg-transparent lg:grid-cols-[1.05fr_0.95fr]"
           >
             <GlassEffect as="div" className="absolute inset-0 z-[-1] rounded-[28px]">
               {null}
             </GlassEffect>
-            <div className="relative z-10 flex h-full flex-col">
+            <div className="relative z-10 flex h-full flex-col p-6 md:p-8">
               <div className="flex items-center justify-between gap-4">
                 <p className="mono-font text-[11px] uppercase tracking-[0.24em] text-[var(--accent-blue)]">
                   {service.number} / {service.category}
@@ -1281,8 +1281,54 @@ function ServicesSection() {
                 ))}
               </ul>
             </div>
+            <a
+              href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="relative block min-h-[280px] overflow-hidden border-t border-[var(--border)] lg:min-h-[360px] lg:border-l lg:border-t-0"
+              aria-label={`Open ${service.title} catalog page`}
+            >
+              <img
+                src={service.image}
+                alt={`${service.title} catalog preview`}
+                className="absolute inset-0 h-full w-full object-cover object-top transition duration-500 hover:scale-[1.02]"
+                loading="lazy"
+              />
+            </a>
           </article>
         ))}
+      </div>
+
+      <div className="mt-10 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-4 md:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="mono-font text-[11px] uppercase tracking-[0.24em] text-[var(--accent-blue)]">Catalog Preview</p>
+            <h3 className="display-font mt-2 text-xl text-[var(--text-primary)] md:text-2xl">View The Complete Catalog</h3>
+          </div>
+          <MagneticButton
+            href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
+            download="Shiyan_Sab_Service_Catalog_Revised.pdf"
+            className="btn-primary rounded-full px-5 py-3 text-sm font-medium text-white"
+            target="_blank"
+          >
+            <Download className="h-4 w-4" />
+            <TextReveal text="Download PDF" as="span" hoverColor="white" />
+          </MagneticButton>
+        </div>
+        <a
+          href="/Shiyan_Sab_Service_Catalog_Revised.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="block overflow-hidden rounded-[20px] border border-white/10 bg-white"
+          aria-label="Open complete service catalog PDF"
+        >
+          <img
+            src="/catalog/page-1.jpg"
+            alt="Shiyan Sab Service Catalog cover"
+            className="mx-auto max-h-[620px] w-full object-contain"
+            loading="lazy"
+          />
+        </a>
       </div>
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">

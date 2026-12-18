@@ -66,6 +66,7 @@ export type ServiceItem = {
   price: string;
   description: string;
   features: string[];
+  image: string;
 };
 
 export const serviceCatalog: ServiceItem[] = [
@@ -82,6 +83,7 @@ export const serviceCatalog: ServiceItem[] = [
       "Contact information section",
       "Responsive, modern layout",
     ],
+    image: "/catalog/page-2.jpg",
   },
   {
     number: "02",
@@ -96,6 +98,7 @@ export const serviceCatalog: ServiceItem[] = [
       "Responsive page layouts",
       "Clean and professional interface",
     ],
+    image: "/catalog/page-3.jpg",
   },
   {
     number: "03",
@@ -110,6 +113,7 @@ export const serviceCatalog: ServiceItem[] = [
       "Elegant, coordinated visual style",
       "Share-ready digital format",
     ],
+    image: "/catalog/page-4.jpg",
   },
   {
     number: "04",
@@ -124,6 +128,7 @@ export const serviceCatalog: ServiceItem[] = [
       "Creative and premium layout",
       "Share-ready digital format",
     ],
+    image: "/catalog/page-5.jpg",
   },
 ];
 
